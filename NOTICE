@@ -1,0 +1,20 @@
+Nova OS
+Copyright (c) 2026 Antonio Lucian Popa (https://github.com/Antonio-Lucian-Popa)
+
+The original work in this repository (build scripts, Nova tools such as nova-ai,
+nova-arsenal, nova-ghost, nova-drivers and engage, the Nova Shell theme, artwork,
+installer configuration and documentation) is licensed under the
+PolyForm Noncommercial License 1.0.0 (see LICENSE).
+
+You may use, study, modify and share it for any noncommercial purpose, as long as
+you keep this notice and the "Required Notice" lines in LICENSE, so that credit
+for Nova OS stays with its author. Commercial use requires a separate written
+license from the author.
+
+Third-party software
+--------------------
+The ISO image built by this project also contains software made by others
+(Ubuntu, the Linux kernel, KDE Plasma, Latte Dock, Calamares, Firefox, Kali Linux
+tools, Ollama and many more). Those components are NOT covered by the license
+above: each one keeps its own license (GPL, LGPL, MIT, MPL, Apache and others),
+which you can find inside the built system under /usr/share/doc/<package>/copyright.

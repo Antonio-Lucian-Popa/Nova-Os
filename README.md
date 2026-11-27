@@ -112,3 +112,15 @@ iso/boot/grub/grub.cfg      live boot menu
 - `ID=nova` in `/etc/os-release` (with `ID_LIKE=ubuntu`). A few third-party scripts that strictly check for `ID=ubuntu` may refuse to run. `/etc/lsb-release` stays Ubuntu for compatibility.
 
 Only use the security tools on systems you own or have written permission to test.
+
+## Contributing
+
+Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+Copyright (c) 2026 Antonio Lucian Popa.
+
+Nova OS is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE): you can use, study, modify and share it for free for any **noncommercial** purpose, as long as you keep the copyright notice and credit. **Commercial use** (selling it, or using it in a paid product or service) requires written permission from the author.
+
+The third-party software included in the built ISO (Ubuntu, Linux, KDE Plasma, Kali tools and others) keeps its own licenses. See [NOTICE](NOTICE).
