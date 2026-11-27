@@ -1,0 +1,18 @@
+#!/bin/bash
+# Runs inside the freshly unpacked system: turn the live image into a normal installation.
+set -u
+export DEBIAN_FRONTEND=noninteractive
+log() { echo "[nova-installer] $*"; }
+
+log "removing live-session-only packages"
+apt-get purge -y casper calamares 2>&1 | tail -3 || true
+rm -rf /etc/calamares /etc/casper.conf
+rm -f /usr/share/applications/nova-install.desktop /usr/local/bin/nova-install
+rm -f /etc/xdg/autostart/nova-live-setup.desktop
+
+# the live image has no package lists; fetch them now if we are online (not fatal offline)
+if timeout 8 bash -c 'exec 3<>/dev/tcp/archive.ubuntu.com/80' 2>/dev/null; then
+  log "online: refreshing package lists"
+  timeout 600 apt-get update -qq || true
+fi
+exit 0

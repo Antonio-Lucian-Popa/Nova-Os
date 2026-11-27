@@ -1,0 +1,11 @@
+#!/bin/sh
+# Keep the installer log in the new system: /var/log/installer/
+root=$1
+d=$root/var/log/installer
+mkdir -p "$d"
+for f in /root/.cache/calamares/session.log /home/*/.cache/calamares/session.log; do
+  [ -f "$f" ] && cp "$f" "$d/calamares.log"
+done
+cp /cdrom/.disk/info "$d/media-info" 2>/dev/null
+chmod 600 "$d"/* 2>/dev/null
+exit 0

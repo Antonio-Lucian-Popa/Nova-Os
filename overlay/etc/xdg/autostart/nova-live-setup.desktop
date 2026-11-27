@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Nova live session setup
+Exec=/usr/local/bin/nova-live-setup
+NoDisplay=true
+X-KDE-autostart-phase=1
+OnlyShowIn=KDE;

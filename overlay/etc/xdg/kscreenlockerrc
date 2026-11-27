@@ -1,0 +1,9 @@
+[Greeter]
+WallpaperPlugin=org.kde.image
+
+[Greeter][Wallpaper][org.kde.image][General]
+Image=/usr/share/wallpapers/Nova/
+PreviewImage=/usr/share/wallpapers/Nova/
+
+[Daemon]
+Timeout=15

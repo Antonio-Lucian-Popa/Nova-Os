@@ -1,0 +1,15 @@
+# Core system, installed WITHOUT recommends (keeps grub/bootloader prompts out of the chroot)
+systemd-sysv
+dbus
+systemd-resolved
+sudo
+locales
+tzdata
+ca-certificates
+curl
+wget
+gnupg
+casper
+linux-generic
+dconf-cli
+librsvg2-bin

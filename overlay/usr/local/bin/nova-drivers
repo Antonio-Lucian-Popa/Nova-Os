@@ -1,0 +1,106 @@
+#!/bin/bash
+# nova-drivers — graphics & hardware drivers for Nova OS.
+#
+#   nova-drivers            show your GPU(s) and recommended drivers, offer to install them
+#   nova-drivers install    install the recommended drivers (NVIDIA, Broadcom Wi-Fi, ...)
+#   nova-drivers auto       non-interactive: install only if an NVIDIA GPU is present and online
+#   nova-drivers notify     desktop notice when an NVIDIA GPU runs without its driver
+#
+# Intel and AMD graphics work out of the box (Mesa: OpenGL, Vulkan, video decoding).
+# NVIDIA works out of the box with the open "nouveau" driver; for full speed, CUDA and
+# gaming install the official NVIDIA driver (signed by Canonical: works with Secure Boot).
+set -uo pipefail
+c() { printf '\033[%sm' "$1"; }
+say()  { printf '%s✦%s %s\n' "$(c '1;35')" "$(c 0)" "$*"; }
+warn() { printf '%s!%s %s\n' "$(c '1;33')" "$(c 0)" "$*" >&2; }
+as_root() { if [ "$(id -u)" -eq 0 ]; then "$@"; else sudo "$@"; fi; }
+
+gpus() { lspci -nn 2>/dev/null | grep -E '\[03(00|02|80)\]' | sed 's/^[0-9a-f:.]* //'; }
+has_nvidia() { lspci -n 2>/dev/null | grep -qE ' 03(00|02|80): 10de:'; }
+nvidia_loaded() { lsmod 2>/dev/null | grep -q '^nvidia '; }
+online() { timeout 6 bash -c 'exec 3<>/dev/tcp/archive.ubuntu.com/80' 2>/dev/null; }
+
+refresh() {
+  online || { warn "No internet connection: drivers are downloaded from the Ubuntu archive."; return 1; }
+  say "Refreshing package lists…"
+  as_root apt-get update -qq
+}
+
+# Newest NVIDIA driver in the archive (open kernel modules: needed by RTX 50 / very new cards).
+# Used only when ubuntu-drivers has no match for the card yet.
+latest_nvidia() {
+  apt-cache pkgnames nvidia-driver- 2>/dev/null | grep -E '^nvidia-driver-[0-9]+-open$' | sort -V | tail -1
+}
+nvidia_driver_installed() { dpkg-query -W -f='${Status} ${Package}\n' 'nvidia-driver-*' 2>/dev/null | grep -q '^install ok installed'; }
+ensure_nvidia() {
+  has_nvidia || return 0
+  nvidia_driver_installed && return 0
+  local pkg ver flav mods; pkg=$(latest_nvidia)
+  [ -n "$pkg" ] || { warn "No NVIDIA driver package found in the archive."; return 1; }
+  ver=${pkg#nvidia-driver-}                       # e.g. 615-open
+  # Canonical's prebuilt, signed kernel modules: work with Secure Boot (no DKMS / MOK enrollment)
+  flav=generic; dpkg-query -W linux-generic-hwe-24.04 >/dev/null 2>&1 && flav=generic-hwe-24.04
+  mods=linux-modules-nvidia-$ver-$flav
+  apt-cache show "$mods" >/dev/null 2>&1 || mods=""
+  say "Your NVIDIA card is newer than the driver list; installing $pkg"
+  as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y $mods "$pkg"
+}
+
+install_recommended() {
+  refresh || return 1
+  say "Installing recommended drivers…"
+  if as_root ubuntu-drivers install && ensure_nvidia; then
+    say "$(c '1;32')Done.$(c 0) Restart the computer to use the new driver."
+  else
+    warn "Driver installation failed. Details: ubuntu-drivers devices"
+    return 1
+  fi
+}
+
+show() {
+  say "Graphics:"
+  gpus | sed 's/^/    /'
+  if has_nvidia; then
+    if nvidia_loaded; then say "NVIDIA driver: $(c '1;32')active$(c 0) ($(cat /proc/driver/nvidia/version 2>/dev/null | sed -n 's/.*Kernel Module *\([0-9.]*\).*/\1/p' | head -1))"
+    else say "NVIDIA driver: not installed (using nouveau)"; fi
+  fi
+  echo
+  if online; then
+    as_root apt-get update -qq >/dev/null 2>&1
+    local rec; rec=$(ubuntu-drivers devices 2>/dev/null | grep -E 'recommended|^driver' )
+    if [ -n "$rec" ]; then
+      say "Available drivers:"; echo "$rec" | sed 's/^/    /'
+      if ! nvidia_loaded || ! has_nvidia; then
+        read -rp "$(c '1;35')?$(c 0) Install the recommended drivers? [Y/n] " a
+        [[ ${a:-y} == [yY]* ]] && install_recommended
+      fi
+    elif has_nvidia && ! nvidia_driver_installed; then
+      say "Available driver: $(latest_nvidia) (newest NVIDIA driver)"
+      read -rp "$(c '1;35')?$(c 0) Install it? [Y/n] " a
+      [[ ${a:-y} == [yY]* ]] && install_recommended
+    else
+      say "No extra drivers needed: everything works with the built-in drivers."
+    fi
+  else
+    warn "Offline: connect to the internet to look for extra drivers."
+  fi
+}
+
+case ${1:-show} in
+  show) show ;;
+  install) install_recommended ;;
+  auto)
+    has_nvidia || { echo "[nova-drivers] no NVIDIA GPU, nothing to do"; exit 0; }
+    online || { echo "[nova-drivers] offline: NVIDIA driver can be installed later with nova-drivers"; exit 0; }
+    export DEBIAN_FRONTEND=noninteractive
+    { apt-get update -qq && ubuntu-drivers install && ensure_nvidia; } || echo "[nova-drivers] could not install the NVIDIA driver"
+    exit 0 ;;
+  notify)
+    has_nvidia && ! nvidia_loaded || exit 0
+    grep -qw 'boot=casper' /proc/cmdline && exit 0
+    msg="An NVIDIA graphics card was found. Open “Nova Drivers” to install its driver for full performance."
+    if command -v notify-send >/dev/null; then notify-send -a "Nova" -i nova-logo "NVIDIA driver available" "$msg"
+    else kdialog --passivepopup "$msg" 15 --title "NVIDIA driver available" 2>/dev/null; fi ;;
+  -h|--help|help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) warn "unknown command '$1' (try: nova-drivers help)"; exit 1 ;;
+esac

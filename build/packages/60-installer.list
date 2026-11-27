@@ -1,0 +1,6 @@
+# Nova Installer (Calamares) — removed from the installed system
+calamares
+kdialog
+keyutils
+squashfs-tools
+rsync

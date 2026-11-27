@@ -1,0 +1,4 @@
+# Nova Shell: floating top bar (containment 2, created by org.nova.desktop's layout script).
+[PlasmaViews][Panel 2]
+floating=1
+panelOpacity=2

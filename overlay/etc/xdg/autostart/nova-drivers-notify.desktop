@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Nova Drivers check
+Exec=sh -c "sleep 20; nova-drivers notify"
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2

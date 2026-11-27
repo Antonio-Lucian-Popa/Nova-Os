@@ -1,0 +1,37 @@
+# Dependencies for Nova's own tools and shell
+zsh
+zsh-autosuggestions
+zsh-syntax-highlighting
+git
+vim
+nano
+htop
+btop
+tmux
+unzip
+p7zip-full
+zstd
+jq
+fzf
+ripgrep
+bat
+eza
+python3
+python3-pip
+pipx
+zenity
+# nova-arsenal: Kali userland in a rootless container
+podman
+fuse-overlayfs
+uidmap
+slirp4netns
+# nova-ghost
+tor
+torsocks
+macchanger
+# VM guest integration: auto-resize to the window, shared clipboard (virt-manager/QEMU,
+# VMware, VirtualBox). Each only activates on its own hypervisor.
+spice-vdagent
+qemu-guest-agent
+open-vm-tools-desktop
+virtualbox-guest-x11

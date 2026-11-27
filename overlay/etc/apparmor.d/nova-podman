@@ -1,0 +1,9 @@
+# Nova: Ubuntu 24.04 blocks unprivileged user namespaces unless an AppArmor
+# profile allows them. Rootless podman (used by nova-arsenal) needs them.
+abi <abi/4.0>,
+include <tunables/global>
+
+profile podman /usr/bin/podman flags=(unconfined) {
+  userns,
+  include if exists <local/podman>
+}

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Install Nova OS
+Name[ro]=Instalează Nova OS
+GenericName=System installer
+Comment=Install Nova OS on this computer
+Comment[ro]=Instalează Nova OS pe acest calculator
+Exec=nova-install
+Icon=nova-logo
+Terminal=false
+StartupNotify=true
+Categories=System;
+Keywords=installer;install;calamares;

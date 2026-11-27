@@ -1,0 +1,16 @@
+#!/bin/sh
+# Runs at login. Only on the live ISO (boot=casper): the live user has no password,
+# so the screen locker must never lock the session.
+grep -qw 'boot=casper' /proc/cmdline || exit 0
+kwriteconfig5 --file kscreenlockerrc --group Daemon --key Autolock false
+kwriteconfig5 --file kscreenlockerrc --group Daemon --key LockOnResume false
+kwriteconfig5 --file powermanagementprofilesrc --group AC --group DPMSControl --key idleTime 1800
+qdbus org.freedesktop.ScreenSaver /ScreenSaver configure >/dev/null 2>&1 || true
+
+# "Install Nova OS" icon on the live desktop
+D=$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")
+mkdir -p "$D"
+if [ -f /usr/share/applications/nova-install.desktop ] && [ ! -e "$D/nova-install.desktop" ]; then
+  cp /usr/share/applications/nova-install.desktop "$D/nova-install.desktop"
+  chmod +x "$D/nova-install.desktop"
+fi

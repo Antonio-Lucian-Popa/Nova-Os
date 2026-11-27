@@ -1,0 +1,13 @@
+[Unit]
+Description=Nova: load AppArmor profiles for rootless containers (nova-arsenal)
+After=apparmor.service
+Wants=apparmor.service
+ConditionPathExists=/etc/apparmor.d/nova-podman
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/apparmor_parser --replace --skip-cache /etc/apparmor.d/nova-podman
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

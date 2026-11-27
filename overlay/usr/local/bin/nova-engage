@@ -1,0 +1,118 @@
+#!/usr/bin/env bash
+# nova-engage — organised pentest / CTF workspaces.
+#
+#   engage new <name> [target...]   create a workspace and jump into it
+#   engage <name>                   jump into an existing workspace (prompt shows ⌖ name)
+#   engage list                     all workspaces
+#   engage scan <target>            nmap service scan, saved in scans/
+#   engage log                      record this terminal session to logs/
+#   engage report                   build report.md from your notes + scans
+#   engage exit                     leave the workspace
+set -euo pipefail
+
+ROOT=${NOVA_ENGAGE_ROOT:-$HOME/engagements}
+c() { printf '\033[%sm' "$1"; }
+say() { printf '%s⌖%s %s\n' "$(c '1;33')" "$(c 0)" "$*"; }
+die() { printf '%s✗%s %s\n' "$(c '1;31')" "$(c 0)" "$*" >&2; exit 1; }
+
+current() {
+  # workspace = nearest parent of $PWD inside $ROOT
+  local d=$PWD
+  while [[ $d == "$ROOT"/* ]]; do
+    [[ $(dirname "$d") == "$ROOT" ]] && { echo "$d"; return; }
+    d=$(dirname "$d")
+  done
+  [[ -n ${NOVA_ENGAGEMENT:-} && -d $ROOT/$NOVA_ENGAGEMENT ]] && { echo "$ROOT/$NOVA_ENGAGEMENT"; return; }
+  die "not inside a workspace (use: engage <name>)"
+}
+
+resolve() {
+  local name=$1 m
+  [[ -d $ROOT/$name ]] && { echo "$ROOT/$name"; return; }
+  m=$(find "$ROOT" -mindepth 1 -maxdepth 1 -type d -name "*-$name" 2>/dev/null | sort | tail -1)
+  [[ -n $m ]] && { echo "$m"; return; }
+  die "no workspace named '$name' (see: engage list)"
+}
+
+new() {
+  local name=${1:-}; shift || true
+  [[ $name =~ ^[A-Za-z0-9._-]+$ ]] || die "usage: engage new <name> [targets...]  (letters, digits, . _ -)"
+  local dir=$ROOT/$(date +%Y-%m-%d)-$name
+  [[ -e $dir ]] && die "already exists: $dir"
+  mkdir -p "$dir"/{scans,loot,exploits,screenshots,logs,notes}
+  printf '%s\n' "$@" > "$dir/targets.txt"
+  cat > "$dir/notes/README.md" <<EOF
+# Engagement: $name
+Started: $(date '+%Y-%m-%d %H:%M')
+
+## Scope & authorisation
+- [ ] Written permission / rules of engagement received
+- In scope: $(printf '%s ' "$@")
+- Out of scope:
+
+## Findings
+| # | Severity | Title | Host | Evidence |
+|---|----------|-------|------|----------|
+
+## Timeline
+- $(date '+%H:%M') workspace created
+
+## Notes
+EOF
+  say "created $dir"
+}
+
+scan() {
+  local t=${1:-} dir; dir=$(current)
+  [[ -n $t ]] || die "usage: engage scan <target>"
+  command -v nmap >/dev/null || die "nmap not installed"
+  local out="$dir/scans/${t//\//_}-$(date +%H%M%S)"
+  say "nmap -sV -sC -oA ${out#"$dir"/} $t"
+  nmap -sV -sC -oA "$out" "$t"
+  echo "- $(date '+%H:%M') scanned $t -> ${out#"$dir"/}.nmap" >> "$dir/notes/README.md"
+}
+
+logsession() {
+  local dir; dir=$(current)
+  local f="$dir/logs/session-$(date +%Y%m%d-%H%M%S).log"
+  say "recording to ${f#"$dir"/} — type 'exit' to stop"
+  NOVA_QUIET=1 script -q -f "$f"
+  say "saved ${f#"$dir"/}"
+}
+
+report() {
+  local dir; dir=$(current)
+  local r="$dir/report.md"
+  {
+    cat "$dir/notes/README.md"
+    echo; echo "## Appendix: scans"
+    for s in "$dir"/scans/*.nmap; do
+      [[ -e $s ]] || continue
+      echo; echo "### $(basename "$s")"; echo '```'
+      grep -E '^[0-9]+/(tcp|udp)|^Nmap scan report|^Host is' "$s" || true
+      echo '```'
+    done
+  } > "$r"
+  say "report: $r"
+}
+
+list() {
+  [[ -d $ROOT ]] || { say "no workspaces yet (engage new <name>)"; return; }
+  local d
+  for d in "$ROOT"/*/; do
+    [[ -d $d ]] || continue
+    printf '  %s%-40s%s %s scans, %s loot\n' "$(c 36)" "$(basename "$d")" "$(c 0)" \
+      "$(find "$d/scans" -name '*.nmap' 2>/dev/null | wc -l)" "$(find "$d/loot" -type f 2>/dev/null | wc -l)"
+  done
+}
+
+case ${1:-list} in
+  new) shift; new "$@" ;;
+  path) resolve "${2:?name}" ;;
+  list|ls) list ;;
+  scan) shift; scan "$@" ;;
+  log) logsession ;;
+  report) report ;;
+  -h|--help|help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) die "unknown command '$1' (try: engage help)" ;;
+esac

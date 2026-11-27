@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# nova-ghost — one switch for privacy: Tor for your desktop apps + a random MAC address.
+#
+#   ghost on        start Tor, route desktop apps (Firefox, GNOME) through it, randomise MAC
+#   ghost off       back to normal
+#   ghost status    are you going through Tor right now?
+#   ghost run CMD   run one terminal command through Tor (torsocks)
+#   ghost mac       new random MAC on active Wi-Fi/Ethernet
+#   ghost newid     ask Tor for a new circuit (new exit IP)
+#
+# Honest note: system proxy covers apps that respect it (Firefox, GNOME apps, most of apt/curl
+# via `ghost run`). Raw-socket tools (nmap -sS, ping, masscan) can NOT go through Tor.
+set -uo pipefail
+
+STATE=/run/user/$(id -u)/nova-ghost
+SOCKS_PORT=9050
+c() { printf '\033[%sm' "$1"; }
+say()  { printf '%s◌%s %s\n' "$(c '1;35')" "$(c 0)" "$*"; }
+warn() { printf '%s!%s %s\n' "$(c '1;33')" "$(c 0)" "$*" >&2; }
+
+gs() { command -v gsettings >/dev/null && gsettings "$@" 2>/dev/null; }
+
+# KDE / Nova Shell system proxy (read by KDE apps; Firefox follows the system proxy)
+kde_proxy() {
+  command -v kwriteconfig5 >/dev/null || return 0
+  if [[ $1 == on ]]; then
+    kwriteconfig5 --file kioslaverc --group 'Proxy Settings' --key ProxyType 1
+    kwriteconfig5 --file kioslaverc --group 'Proxy Settings' --key socksProxy "socks://127.0.0.1 $SOCKS_PORT"
+    kwriteconfig5 --file kioslaverc --group 'Proxy Settings' --key NoProxyFor 'localhost,127.0.0.1,::1'
+  else
+    kwriteconfig5 --file kioslaverc --group 'Proxy Settings' --key ProxyType 0
+  fi
+  dbus-send --type=signal /KIO/Scheduler org.kde.KIO.Scheduler.reparseSlaveConfiguration string:'' 2>/dev/null || true
+}
+
+mac_randomise() {
+  local mode=${1:-random} name type key
+  while IFS=: read -r name type _; do
+    case $type in
+      802-11-wireless) key=802-11-wireless.cloned-mac-address ;;
+      802-3-ethernet)  key=802-3-ethernet.cloned-mac-address ;;
+      *) continue ;;
+    esac
+    if nmcli connection modify "$name" "$key" "$mode" && nmcli connection up "$name" >/dev/null; then
+      say "MAC for '$name': $mode"
+    else
+      warn "could not change MAC for '$name'"
+    fi
+  done < <(nmcli -t -f NAME,TYPE,DEVICE connection show --active 2>/dev/null)
+}
+
+tor_ok() {
+  curl -s --max-time 20 --socks5-hostname 127.0.0.1:$SOCKS_PORT https://check.torproject.org/api/ip 2>/dev/null
+}
+
+on() {
+  say "Starting Tor…"
+  sudo systemctl start tor || { warn "Tor failed to start"; exit 1; }
+  for _ in $(seq 1 30); do ss -ltn | grep -q ":$SOCKS_PORT " && break; sleep 1; done
+  gs set org.gnome.system.proxy mode 'manual'
+  gs set org.gnome.system.proxy.socks host '127.0.0.1'
+  gs set org.gnome.system.proxy.socks port $SOCKS_PORT
+  gs set org.gnome.system.proxy ignore-hosts "['localhost', '127.0.0.0/8', '::1']"
+  kde_proxy on
+  [[ ${NOVA_GHOST_KEEP_MAC:-0} == 1 ]] || mac_randomise random
+  touch "$STATE"
+  say "Waiting for the Tor circuit…"
+  local r; r=$(tor_ok)
+  if [[ $r == *'"IsTor":true'* ]]; then
+    say "$(c '1;32')Ghost mode ON$(c 0) — exit IP $(sed -E 's/.*"IP":"([^"]+)".*/\1/' <<< "$r")"
+  else
+    warn "Tor is starting but not confirmed yet; check with: ghost status"
+  fi
+  say "Terminal tools: prefix with $(c '1;36')ghost run$(c 0), e.g. ghost run curl ifconfig.me"
+}
+
+off() {
+  gs set org.gnome.system.proxy mode 'none'
+  kde_proxy off
+  [[ ${NOVA_GHOST_KEEP_MAC:-0} == 1 ]] || mac_randomise preserve
+  sudo systemctl stop tor
+  rm -f "$STATE"
+  say "Ghost mode OFF"
+}
+
+status() {
+  if [[ -f $STATE ]]; then say "ghost mode: ON"; else say "ghost mode: off"; fi
+  if systemctl is-active --quiet tor; then
+    local r; r=$(tor_ok)
+    if [[ $r == *'"IsTor":true'* ]]; then
+      say "Tor: working, exit IP $(sed -E 's/.*"IP":"([^"]+)".*/\1/' <<< "$r")"
+    else
+      warn "Tor: running but not reachable yet"
+    fi
+  else
+    say "Tor: stopped"
+  fi
+}
+
+newid() {
+  sudo systemctl reload tor && say "Requested a new Tor identity (new circuits)"
+}
+
+case ${1:-status} in
+  on) on ;;
+  off) off ;;
+  status) status ;;
+  run) shift; [[ $# -gt 0 ]] || { warn "usage: ghost run <command>"; exit 1; }
+       systemctl is-active --quiet tor || { warn "Tor is off. Run: ghost on"; exit 1; }
+       exec torsocks "$@" ;;
+  mac) mac_randomise random ;;
+  newid) newid ;;
+  -h|--help|help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) warn "unknown command '$1' (try: ghost help)"; exit 1 ;;
+esac

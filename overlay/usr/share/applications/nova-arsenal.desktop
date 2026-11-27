@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Nova Arsenal
+Comment=Kali Linux tools, isolated and always working
+Exec=konsole --profile Nova -p tabtitle="Nova Arsenal" -e nova-arsenal menu
+Icon=nova-arsenal
+Terminal=false
+Categories=System;Security;
+Keywords=kali;pentest;hacking;metasploit;burp;security;

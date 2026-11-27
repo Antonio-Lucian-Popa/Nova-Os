@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Nova Dock
+Exec=latte-dock
+Icon=nova-logo
+NoDisplay=true
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2

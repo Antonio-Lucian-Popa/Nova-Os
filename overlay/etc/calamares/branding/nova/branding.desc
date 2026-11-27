@@ -1,0 +1,33 @@
+---
+componentName: nova
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 1000px,680px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+strings:
+    productName:         "Nova OS"
+    shortProductName:    "Nova"
+    version:             "0.1"
+    shortVersion:        "0.1"
+    versionedName:       "Nova OS 0.1"
+    shortVersionedName:  "Nova 0.1"
+    bootloaderEntryName: "Nova"
+    productUrl:          ""
+    supportUrl:          ""
+    knownIssuesUrl:      ""
+    releaseNotesUrl:     ""
+    donateUrl:           ""
+images:
+    productLogo:         "logo.png"
+    productIcon:         "icon.png"
+    productWelcome:      "welcome.png"
+slideshow:               "show.qml"
+slideshowAPI:            1
+style:
+   SidebarBackground:        "#0d0d16"
+   SidebarText:              "#e4e4ef"
+   SidebarTextCurrent:       "#ffffff"
+   SidebarBackgroundCurrent: "#7c5cd6"

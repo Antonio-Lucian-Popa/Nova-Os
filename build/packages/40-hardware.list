@@ -1,0 +1,47 @@
+# Hardware support for real PCs and laptops
+# graphics: Mesa (Intel/AMD/nouveau, OpenGL + Vulkan + video decode) is already pulled in by the desktop;
+# NVIDIA proprietary driver is installed on demand by `nova-drivers` / the installer (ubuntu-drivers)
+ubuntu-drivers-common
+nvidia-prime
+mesa-utils
+vulkan-tools
+mesa-vulkan-drivers
+mesa-va-drivers
+intel-media-va-driver
+va-driver-all
+# laptop audio (Intel SOF DSP) + PipeWire extras
+firmware-sof-signed
+pipewire-alsa
+pulseaudio-utils
+# power / thermal
+thermald
+# printers and scanners
+cups
+cups-bsd
+print-manager
+printer-driver-all
+hplip
+ipp-usb
+sane-utils
+skanlite
+# disks: encryption, LVM, filesystems (needed by the installer too)
+cryptsetup
+lvm2
+btrfs-progs
+exfatprogs
+dosfstools
+ntfs-3g
+os-prober
+# boot: Secure Boot (shim + signed GRUB) for the live ISO and installed systems
+shim-signed
+grub-efi-amd64-signed
+grub-efi-amd64-bin
+grub-pc-bin
+efibootmgr
+mokutil
+# networking extras
+network-manager-openvpn
+# tools
+inxi
+fonts-noto-color-emoji
+kdeconnect

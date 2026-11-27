@@ -1,0 +1,6 @@
+#!/bin/sh
+# Start the Nova Installer from the live session.
+if [ "$(id -u)" -ne 0 ]; then
+  exec sudo -E "$0" "$@"
+fi
+exec calamares -D6 "$@"

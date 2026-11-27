@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=Nova
+Description=Nova OS login screen
+Author=Nova OS
+Type=sddm-theme
+Version=0.1
+License=GPL-2.0+
+Screenshot=preview.png
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=nova
+Theme-API=2.0

@@ -1,0 +1,7 @@
+[General]
+ShowFullPath=false
+RememberOpenedTabs=false
+ShowStatusBar=false
+
+[MainWindow]
+MenuBar=Disabled

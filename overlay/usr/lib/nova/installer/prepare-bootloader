@@ -1,0 +1,25 @@
+#!/bin/bash
+# Install the GRUB package matching this PC (UEFI or BIOS) from the copies shipped on the ISO,
+# so GRUB keeps being updated together with the kernel. Never fatal: grub-install itself only
+# needs grub-pc-bin / grub-efi-amd64-bin, which are always in the image.
+set -u
+export DEBIAN_FRONTEND=noninteractive
+D=/var/lib/nova/installer-debs
+# GRUB's background must live on /boot: with disk encryption / is locked when GRUB runs
+install -Dm644 /usr/share/nova/art/grub-bg.png /boot/grub/nova-bg.png 2>/dev/null || true
+cd "$D" || exit 0
+if [ -d /sys/firmware/efi ]; then
+  echo "[nova-installer] UEFI system: grub-efi-amd64 (signed GRUB + shim for Secure Boot are in the image)"
+  dpkg-query -W -f='${Status}' grub-efi-amd64 2>/dev/null | grep -q 'ok installed' || dpkg -i grub-efi-amd64_*.deb
+else
+  disk=$(grub-probe -t disk /boot 2>/dev/null || grub-probe -t disk / 2>/dev/null)
+  echo "[nova-installer] BIOS system: installing grub-pc for ${disk:-?}"
+  [ -n "$disk" ] && echo "grub-pc grub-pc/install_devices multiselect $disk" | debconf-set-selections
+  if ! dpkg -i grub-gfxpayload-lists_*.deb grub-pc_*.deb; then
+    echo "[nova-installer] WARNING: grub-pc package failed; the boot loader is still installed, rolling back the package"
+    dpkg --remove --force-depends grub-pc 2>/dev/null
+    dpkg -i grub-efi-amd64_*.deb 2>/dev/null
+  fi
+fi
+dpkg --configure -a || true
+exit 0

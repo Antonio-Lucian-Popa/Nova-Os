@@ -1,0 +1,12 @@
+# build output (ISO is 3+ GB: never commit it, publish it outside git)
+out/
+*.iso
+*.img
+*.qcow2
+*.squashfs
+# editor / OS junk
+*.swp
+*~
+.DS_Store
+__pycache__/
+.claude/settings.local.json

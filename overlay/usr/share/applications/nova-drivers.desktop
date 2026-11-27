@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Nova Drivers
+Name[ro]=Drivere Nova
+Comment=Graphics (NVIDIA) and hardware drivers
+Comment[ro]=Drivere pentru placa video (NVIDIA) și hardware
+Exec=konsole --profile Nova -p tabtitle="Nova Drivers" --hold -e nova-drivers
+Icon=preferences-desktop-display
+Terminal=false
+Categories=System;Settings;HardwareSettings;
+Keywords=driver;nvidia;gpu;graphics;amd;intel;

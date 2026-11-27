@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# nova-fetch — the Nova terminal greeting.
+. /etc/os-release 2>/dev/null
+v=$'\033[38;5;141m'; c=$'\033[38;5;117m'; d=$'\033[38;5;240m'; x=$'\033[0m'
+
+mem=$(free -m | awk '/^Mem:/ {printf "%.1f / %.1f GB", $3/1024, $2/1024}')
+cpu=$(sed -n 's/^model name\s*:\s*//p' /proc/cpuinfo | head -1 | sed 's/(R)//g; s/(TM)//g; s/ CPU//; s/  */ /g')
+ip4=$(ip -4 -o addr show scope global 2>/dev/null | awk '{print $4}' | cut -d/ -f1 | head -1)
+up=$(uptime -p 2>/dev/null | sed 's/^up //')
+ghost=off; [[ -f /run/user/$(id -u)/nova-ghost ]] && ghost=on
+ai=off; curl -s --max-time 0.3 http://127.0.0.1:11434/api/version >/dev/null 2>&1 && ai=ready
+ars=0; [[ -d ~/.local/share/nova/arsenal/bin ]] && ars=$(find ~/.local/share/nova/arsenal/bin -type f | wc -l)
+
+logo=(
+"      ${v}.${x}      "
+"     ${v}/ \\${x}     "
+"  ${v}.-'   '-.${x}  "
+" ${v}<    ${c}✦${v}    >${x} "
+"  ${v}'-.   .-'${x}  "
+"     ${v}\\ /${x}     "
+"      ${v}'${x}      "
+)
+info=(
+"${v}${PRETTY_NAME:-Nova OS}${x} ${d}· $(uname -r)${x}"
+"${c}host${x}    $(hostname)   ${c}up${x} ${up:-?}"
+"${c}cpu${x}     ${cpu:-unknown}"
+"${c}memory${x}  ${mem}"
+"${c}ip${x}      ${ip4:-offline}"
+"${c}nova${x}    ai ${ai} ${d}·${x} ghost ${ghost} ${d}·${x} arsenal ${ars} tools"
+"${d}help: ai <question> · arsenal · ghost · engage${x}"
+)
+echo
+for i in "${!logo[@]}"; do printf '  %s   %s\n' "${logo[$i]}" "${info[$i]}"; done
+echo

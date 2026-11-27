@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [{ "Name": "Nova OS" }],
+        "Category": "",
+        "Description": "Nova Shell - the Nova OS desktop",
+        "Id": "org.nova.desktop",
+        "License": "GPL-2.0+",
+        "Name": "Nova",
+        "ServiceTypes": ["Plasma/LookAndFeel"],
+        "Version": "0.1",
+        "Website": ""
+    }
+}

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Nova AI
+Comment=Local AI assistant for your terminal (offline, private)
+Exec=konsole --profile Nova -p tabtitle="Nova AI" -e nova-ai chat --app
+Icon=nova-ai
+Terminal=false
+Categories=Utility;System;
+Keywords=ai;assistant;llm;chat;

@@ -1,0 +1,16 @@
+#!/bin/bash
+# UEFI: also install a fallback loader (EFI/BOOT/BOOTX64.EFI = shim) for firmwares that forget
+# their boot entries. Then clean up installer leftovers.
+set -u
+ESP=/boot/efi
+if [ -d /sys/firmware/efi ] && [ -f "$ESP/EFI/nova/shimx64.efi" ]; then
+  mkdir -p "$ESP/EFI/BOOT"
+  cp -f "$ESP/EFI/nova/shimx64.efi" "$ESP/EFI/BOOT/BOOTX64.EFI"
+  cp -f "$ESP/EFI/nova/grubx64.efi" "$ESP/EFI/BOOT/grubx64.efi"
+  [ -f "$ESP/EFI/nova/mmx64.efi" ] && cp -f "$ESP/EFI/nova/mmx64.efi" "$ESP/EFI/BOOT/mmx64.efi"
+  [ -f "$ESP/EFI/nova/grub.cfg" ] && cp -f "$ESP/EFI/nova/grub.cfg" "$ESP/EFI/BOOT/grub.cfg"
+  echo "[nova-installer] UEFI fallback loader installed"
+fi
+rm -rf /var/lib/nova/installer-debs
+update-grub 2>&1 | tail -5 || true
+exit 0

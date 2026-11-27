@@ -1,0 +1,16 @@
+[Common]
+OutlineIntensity=OutlineOff
+ShadowSize=ShadowVeryLarge
+ShadowStrength=210
+ShadowColor=0,0,0
+
+[Windeco]
+DrawBorderOnMaximizedWindows=false
+DrawTitleBarSeparator=false
+TitleAlignment=AlignCenterFullWidth
+ButtonSize=ButtonDefault
+DrawBackgroundGradient=false
+
+[Style]
+MenuOpacity=85
+ToolBarDrawItemSeparator=false

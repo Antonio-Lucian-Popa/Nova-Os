@@ -1,0 +1,13 @@
+[Desktop Entry]
+DefaultProfile=Nova.profile
+
+[KonsoleWindow]
+ShowMenuBarByDefault=false
+RememberWindowSize=false
+
+[TabBar]
+TabBarVisibility=ShowTabBarWhenNeeded
+CloseTabOnMiddleMouseButton=true
+
+[MainWindow]
+MenuBar=Disabled

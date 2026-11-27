@@ -1,0 +1,50 @@
+# Nova Shell: KDE Plasma 5.27, fully re-skinned (no Kubuntu/Ubuntu desktop branding).
+ubuntu-minimal
+ubuntu-standard
+network-manager
+xorg
+pipewire-pulse
+wireplumber
+kde-plasma-desktop
+plasma-workspace-wayland
+kwin-x11
+sddm
+kde-config-sddm
+plasma-nm
+plasma-pa
+powerdevil
+bluedevil
+kscreen
+milou
+plasma-widgets-addons
+plasma-systemmonitor
+kinfocenter
+kde-config-screenlocker
+kde-config-gtk-style
+xdg-desktop-portal-kde
+libpam-kwallet5
+breeze-gtk-theme
+papirus-icon-theme
+latte-dock
+# apps
+konsole
+dolphin
+kwrite
+ark
+gwenview
+okular
+kde-spectacle
+kcalc
+partitionmanager
+ffmpegthumbs
+# QML modules for the Nova login screen and splash
+qml-module-qtquick-controls2
+qml-module-qtquick-layouts
+qml-module-qtgraphicaleffects
+# boot + fonts
+plymouth
+plymouth-label
+fonts-inter
+fonts-jetbrains-mono
+language-pack-en
+language-pack-kde-en
